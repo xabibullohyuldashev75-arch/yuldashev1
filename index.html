@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FIND THE DIFFERENCE: SPOT THEM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Outfit:wght@600;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --accent: #ec4899;
+      --success: #10b981;
+      --danger: #ef4444;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+      --radius: 20px;
+    }
+
+    [data-theme="dark"] {
+      --bg-main: #0b1120;
+      --bg-card: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --primary: #818cf8;
+      --primary-hover: #6366f1;
+      --accent: #f472b6;
+      --success: #34d399;
+      --danger: #f87171;
+      --shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    /* Header & HUD */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 14px 24px;
+      box-shadow: var(--shadow);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo span {
+      color: var(--primary);
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-pill.timer-danger {
+      color: var(--danger);
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .btn {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.2s, background-color 0.2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--border-color);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Game Board: Side by Side Images */
+    .game-board-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    @media (max-width: 850px) {
+      .game-board-wrapper {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding: 12px;
+      }
+    }
+
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--border-color);
+      background: #0f172a;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: crisp-edges;
+    }
+
+    /* Magnifier / Zoom Loupe */
+    .magnifier-loupe {
+      position: absolute;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      border: 3px solid var(--primary);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45), inset 0 0 12px rgba(255, 255, 255, 0.3);
+      pointer-events: none;
+      display: none;
+      z-index: 25;
+      background-repeat: no-repeat;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Penalty Toast */
+    .penalty-toast {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: var(--danger);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      pointer-events: none;
+      z-index: 30;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.5);
+      animation: floatUpFade 0.85s ease-out forwards;
+    }
+
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.9); }
+      100% { opacity: 0; transform: translate(-50%, -180%) scale(1.05); }
+    }
+
+    .canvas-label {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      backdrop-filter: blur(4px);
+    }
+
+    /* Found Marker Circle */
+    .found-marker {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border: 3px solid var(--success);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.75);
+    }
+
+    @keyframes popIn {
+      0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+
+    /* Footer Toolbar */
+    .game-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 14px 24px;
+      box-shadow: var(--shadow);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .diff-badge {
+      background: rgba(99, 102, 241, 0.12);
+      color: var(--primary);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 28px;
+      padding: 36px;
+      width: 100%;
+      max-width: 480px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transform: translateY(20px);
+      transition: transform 0.3s ease;
+    }
+
+    .modal-overlay.open .modal-card {
+      transform: translateY(0);
+    }
+
+    .modal-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .modal-desc {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      margin-bottom: 20px;
+      padding: 4px;
+    }
+
+    .level-btn {
+      background: var(--bg-main);
+      border: 1.5px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 0;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: var(--text-main);
+      transition: 0.2s;
+    }
+
+    .level-btn:hover, .level-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .level-btn.completed::after {
+      content: ' ✓';
+      font-size: 0.75rem;
+    }
+
+    .shake {
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <div class="logo">
+        🔍 FIND THE <span>DIFFERENCE</span>
+      </div>
+      <div class="hud-stats">
+        <div class="stat-pill" id="levelIndicator">Bosqich: 1 / 30</div>
+        <div class="stat-pill" id="foundIndicator">Topildi: 0 / 5</div>
+        <div class="stat-pill" id="scoreIndicator">Ball: 0</div>
+        <div class="stat-pill" id="timerIndicator">⏱️ 45s</div>
+        <button id="loupeToggleBtn" class="btn btn-outline" title="Lupa (Kattalashtirish)">🔎 Lupa: ON</button>
+        <button id="themeToggleBtn" class="btn btn-outline" title="Tun/Kun rejimi">☀️</button>
+      </div>
+    </header>
+
+    <!-- Side by Side Board -->
+    <div class="game-board-wrapper" id="gameBoardWrapper">
+      <div class="canvas-container" id="leftContainer">
+        <div class="canvas-label">ASL NUSXA (HD)</div>
+        <canvas id="leftCanvas"></canvas>
+        <div class="magnifier-loupe" id="leftLoupe"></div>
+      </div>
+      <div class="canvas-container" id="rightContainer">
+        <div class="canvas-label">O‘ZGARGAN NUSXA (5 ta nozik farqni toping)</div>
+        <canvas id="rightCanvas"></canvas>
+        <div class="magnifier-loupe" id="rightLoupe"></div>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="game-toolbar">
+      <div class="diff-badge" id="diffBadge">Daraja: Oson (1)</div>
+      <div style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">
+        ⚠️ Xato bosish: <strong>-5 soniya</strong> va <strong>-25 ball</strong>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button id="hintBtn" class="btn btn-accent">💡 Yordam <span id="hintCount">3</span></button>
+        <button id="restartBtn" class="btn btn-outline">🔄 Qayta boshlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Win / Next Level Modal -->
+  <div class="modal-overlay open" id="startModal">
+    <div class="modal-card">
+      <h2 class="modal-title">Spot The Difference: Pro</h2>
+      <p class="modal-desc">30 ta murakkab bosqich! Yuqori aniqlikdagi (HD) rasmlar orasidagi <strong>5 ta o‘ta nozik farqni</strong> 45 soniya ichida toping. Mayda detallarni ko‘rish uchun <strong>Lupa</strong>dan foydalaning!</p>
+      <button class="btn btn-primary" id="startBtn" style="width: 100%; padding: 14px; font-size: 1.05rem;">O‘YINNI BOSHLASH</button>
+    </div>
+  </div>
+
+  <!-- Level Complete / Game Over Modal -->
+  <div class="modal-overlay" id="resultModal">
+    <div class="modal-card">
+      <h2 class="modal-title" id="modalResultTitle">Bosqich yakunlandi!</h2>
+      <p class="modal-desc" id="modalResultDesc">Ajoyib! Barcha 5 ta farq topildi.</p>
+      <div style="display: flex; gap: 12px; justify-content: center;">
+        <button class="btn btn-outline" id="modalLevelsBtn">Bosqichlar</button>
+        <button class="btn btn-primary" id="modalNextBtn">Keyingi bosqich →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level Select Modal -->
+  <div class="modal-overlay" id="levelsModal">
+    <div class="modal-card" style="max-width: 560px;">
+      <h2 class="modal-title">Bosqichni tanlang</h2>
+      <p class="modal-desc">Jami 30 ta bosqich (5 ta qiyinlik darajasi)</p>
+      <div class="levels-grid" id="levelsGridContainer"></div>
+      <button class="btn btn-outline" id="closeLevelsModal" style="width: 100%;">Yopish</button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * FIND THE DIFFERENCE: SPOT THEM — Ultra-Crisp HD & Hardcore Edition
+     */
+
+    const LOGICAL_W = 720;
+    const LOGICAL_H = 540;
+    const DPR = Math.min(Math.max(window.devicePixelRatio || 2, 2), 3);
+
+    const DIFFICULTIES = [
+      { name: 'Oson', range: [1, 6] },
+      { name: 'O‘rtacha', range: [7, 12] },
+      { name: 'Qiyin', range: [13, 18] },
+      { name: 'Juda qiyin', range: [19, 24] },
+      { name: 'Professional', range: [25, 30] }
+    ];
+
+    const state = {
+      currentLevel: 1,
+      score: Number(localStorage.getItem('spot_score') || 0),
+      timeLeft: 45,
+      timerInterval: null,
+      foundCount: 0,
+      hintsLeft: 3,
+      loupeEnabled: true,
+      theme: localStorage.getItem('spot_theme') || 'light',
+      completedLevels: JSON.parse(localStorage.getItem('spot_completed') || '[]'),
+      differences: []
+    };
+
+    // High-DPI Canvas Setup for Razor-Sharp Rendering
+    function setupCrispCanvas(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      canvas.width = LOGICAL_W * DPR;
+      canvas.height = LOGICAL_H * DPR;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      return { canvas, ctx };
+    }
+
+    // Web Audio API Sound Effects
+    let audioCtx = null;
+    function playSound(type) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+
+        if (type === 'success') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(620, now);
+          osc.frequency.setValueAtTime(930, now + 0.09);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.start(now);
+          osc.stop(now + 0.34);
+        } else if (type === 'error') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(150, now);
+          osc.frequency.setValueAtTime(95, now + 0.12);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'win') {
+          osc.type = 'triangle';
+          [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+            osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          });
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          osc.start(now);
+          osc.stop(now + 0.58);
+        } else if (type === 'hint') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(480, now);
+          osc.frequency.linearRampToValueAtTime(720, now + 0.18);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        }
+      } catch (e) {}
+    }
+
+    // Theme & Loupe Toggles
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('themeToggleBtn').textContent = state.theme === 'dark' ? '🌙' : '☀️';
+      localStorage.setItem('spot_theme', state.theme);
+      if (state.differences.length > 0) {
+        drawScene('leftCanvas', false);
+        drawScene('rightCanvas', true);
+        updateLoupeSources();
+      }
+    }
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      applyTheme();
+    });
+
+    document.getElementById('loupeToggleBtn').addEventListener('click', () => {
+      state.loupeEnabled = !state.loupeEnabled;
+      document.getElementById('loupeToggleBtn').textContent = state.loupeEnabled ? '🔎 Lupa: ON' : '🔎 Lupa: OFF';
+      if (!state.loupeEnabled) {
+        document.getElementById('leftLoupe').style.display = 'none';
+        document.getElementById('rightLoupe').style.display = 'none';
+      }
+    });
+
+    // Deterministic PRNG for consistent scenes & subtle differences
+    function createRng(seed) {
+      let s = seed % 2147483647;
+      if (s <= 0) s += 2147483646;
+      return function () {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
+      };
+    }
+
+    // Generate 5 Subtle, Camouflaged Differences per Level
+    function generateLevel(levelNum) {
+      const diffGroup = DIFFICULTIES.find(d => levelNum >= d.range[0] && levelNum <= d.range[1]);
+      document.getElementById('levelIndicator').textContent = `Bosqich: ${levelNum} / 30`;
+      document.getElementById('diffBadge').textContent = `Daraja: ${diffGroup ? diffGroup.name : 'Oson'} (${levelNum})`;
+
+      const rng = createRng(levelNum * 7919 + 42);
+      const diffs = [];
+      // Tighter hit radius as levels progress for higher precision
+      const hitRadius = Math.max(14, 23 - Math.floor(levelNum / 5) * 1.5);
+
+      // Well-spaced candidate anchors integrated into environmental details
+      const anchors = [
+        { x: 115 + rng() * 60, y: 80 + rng() * 50, kind: 'cloud_detail' },
+        { x: 540 + rng() * 90, y: 70 + rng() * 55, kind: 'sky_star' },
+        { x: 185 + rng() * 110, y: 275 + rng() * 75, kind: 'wall_brick' },
+        { x: 235 + rng() * 35, y: 215 + rng() * 30, kind: 'clock_hand' },
+        { x: 430 + rng() * 210, y: 310 + rng() * 95, kind: 'foliage_berry' },
+        { x: 95 + rng() * 160, y: 445 + rng() * 55, kind: 'cobble_stone' },
+        { x: 450 + rng() * 210, y: 440 + rng() * 65, kind: 'flower_petal' }
+      ];
+
+      // Shuffle anchors and pick 5 distinct subtle differences
+      for (let i = anchors.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [anchors[i], anchors[j]] = [anchors[j], anchors[i]];
+      }
+
+      for (let i = 0; i < 5; i++) {
+        const a = anchors[i];
+        diffs.push({
+          x: Math.round(a.x),
+          y: Math.round(a.y),
+          radius: hitRadius,
+          kind: a.kind,
+          variant: Math.floor(rng() * 3),
+          found: false
+        });
+      }
+      return diffs;
+    }
+
+    // Ultra-Crisp Vector & Multi-Gradient Scene Renderer
+    function drawScene(canvasId, isModified) {
+      const { ctx } = setupCrispCanvas(canvasId);
+      ctx.save();
+      ctx.scale(DPR, DPR);
+
+      const rng = createRng(state.currentLevel * 1009);
+      const isDark = state.theme === 'dark';
+      const hue = (state.currentLevel * 37) % 360;
+
+      // 1. Multi-stop Sky Gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, LOGICAL_H * 0.72);
+      if (isDark) {
+        skyGrad.addColorStop(0, `hsl(${(hue + 210) % 360}, 48%, 11%)`);
+        skyGrad.addColorStop(0.6, `hsl(${(hue + 230) % 360}, 42%, 18%)`);
+        skyGrad.addColorStop(1, `hsl(${(hue + 250) % 360}, 35%, 24%)`);
+      } else {
+        skyGrad.addColorStop(0, `hsl(${(hue + 195) % 360}, 82%, 72%)`);
+        skyGrad.addColorStop(0.55, `hsl(${(hue + 205) % 360}, 85%, 86%)`);
+        skyGrad.addColorStop(1, `hsl(${(hue + 40) % 360}, 75%, 92%)`);
+      }
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+      // 2. Celestial Body with Radial Glow
+      const sunX = 590;
+      const sunY = 92;
+      const glow = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, 85);
+      glow.addColorStop(0, isDark ? 'rgba(254, 240, 138, 0.9)' : 'rgba(253, 224, 71, 0.95)');
+      glow.addColorStop(0.45, isDark ? 'rgba(250, 204, 21, 0.25)' : 'rgba(251, 191, 36, 0.35)');
+      glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 85, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = isDark ? '#fef9c3' : '#fde047';
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 32, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3. Crisp Layered Clouds with Highlights
+      function drawCloud(cx, cy, scale) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = isDark ? 'rgba(148, 163, 184, 0.22)' : 'rgba(255, 255, 255, 0.92)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 24, 0, Math.PI * 2);
+        ctx.arc(22, -6, 30, 0, Math.PI * 2);
+        ctx.arc(48, 0, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      drawCloud(110, 95, 1.05);
+      drawCloud(360, 75, 0.85);
+
+      // 4. Distant & Midground Mountain Ranges with Crisp Ridges
+      const mtnGrad1 = ctx.createLinearGradient(0, 190, 0, 410);
+      mtnGrad1.addColorStop(0, isDark ? '#1e293b' : '#94a3b8');
+      mtnGrad1.addColorStop(1, isDark ? '#0f172a' : '#cbd5e1');
+      ctx.fillStyle = mtnGrad1;
+      ctx.beginPath();
+      ctx.moveTo(0, 410);
+      ctx.lineTo(0, 270);
+      ctx.lineTo(130, 185);
+      ctx.lineTo(270, 290);
+      ctx.lineTo(440, 175);
+      ctx.lineTo(610, 285);
+      ctx.lineTo(LOGICAL_W, 210);
+      ctx.lineTo(LOGICAL_W, 410);
+      ctx.closePath();
+      ctx.fill();
+
+      // Snow caps
+      ctx.fillStyle = isDark ? 'rgba(226, 232, 240, 0.25)' : 'rgba(255, 255, 255, 0.85)';
+      ctx.beginPath();
+      ctx.moveTo(130, 185);
+      ctx.lineTo(102, 215);
+      ctx.lineTo(122, 210);
+      ctx.lineTo(135, 220);
+      ctx.lineTo(156, 212);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(440, 175);
+      ctx.lineTo(408, 208);
+      ctx.lineTo(432, 202);
+      ctx.lineTo(448, 214);
+      ctx.lineTo(470, 204);
+      ctx.closePath();
+      ctx.fill();
+
+      // 5. Lush Foreground Meadow with Depth Gradient
+      const groundGrad = ctx.createLinearGradient(0, 380, 0, LOGICAL_H);
+      groundGrad.addColorStop(0, isDark ? '#14532d' : '#4ade80');
+      groundGrad.addColorStop(1, isDark ? '#052e16' : '#16a34a');
+      ctx.fillStyle = groundGrad;
+      ctx.fillRect(0, 385, LOGICAL_W, LOGICAL_H - 385);
+
+      // Cobblestone Pathway
+      ctx.fillStyle = isDark ? '#334155' : '#e2e8f0';
+      ctx.beginPath();
+      ctx.moveTo(220, 415);
+      ctx.lineTo(270, 415);
+      ctx.lineTo(340, LOGICAL_H);
+      ctx.lineTo(160, LOGICAL_H);
+      ctx.closePath();
+      ctx.fill();
+
+      // Crisp Stone Tiles on Path
+      for (let row = 0; row < 6; row++) {
+        const py = 425 + row * 20;
+        const spread = 24 + row * 12;
+        ctx.fillStyle = isDark ? '#475569' : '#cbd5e1';
+        ctx.beginPath();
+        ctx.ellipse(248 - spread * 0.4, py, 14, 5, 0, 0, Math.PI * 2);
+        ctx.ellipse(255 + spread * 0.45, py + 6, 16, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 6. Detailed Architectural Cottage (Left-Center)
+      const houseX = 145;
+      const houseY = 255;
+      const houseW = 200;
+      const houseH = 160;
+
+      // House Shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+      ctx.fillRect(houseX + 8, houseY + 8, houseW, houseH);
+
+      // Facade Wall
+      const wallGrad = ctx.createLinearGradient(houseX, houseY, houseX + houseW, houseY + houseH);
+      wallGrad.addColorStop(0, isDark ? '#475569' : '#fef3c7');
+      wallGrad.addColorStop(1, isDark ? '#334155' : '#fde68a');
+      ctx.fillStyle = wallGrad;
+      ctx.fillRect(houseX, houseY, houseW, houseH);
+      ctx.strokeStyle = isDark ? '#1e293b' : '#b45309';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(houseX, houseY, houseW, houseH);
+
+      // Decorative Brick Accents
+      ctx.fillStyle = isDark ? '#64748b' : '#f59e0b';
+      for (let b = 0; b < 8; b++) {
+        const bx = houseX + 18 + (b % 4) * 45;
+        const by = houseY + 25 + Math.floor(b / 4) * 75;
+        ctx.fillRect(bx, by, 18, 8);
+      }
+
+      // Pitched Roof with Shingle Lines
+      const roofGrad = ctx.createLinearGradient(houseX, houseY - 85, houseX, houseY);
+      roofGrad.addColorStop(0, '#dc2626');
+      roofGrad.addColorStop(1, '#991b1b');
+      ctx.fillStyle = roofGrad;
+      ctx.beginPath();
+      ctx.moveTo(houseX - 18, houseY);
+      ctx.lineTo(houseX + houseW / 2, houseY - 85);
+      ctx.lineTo(houseX + houseW + 18, houseY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#7f1d1d';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Gable Clock / Attic Window (Baseline reference for subtle clock hand difference)
+      const clkX = houseX + houseW / 2;
+      const clkY = houseY - 32;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(clkX, clkY, 17, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Default Clock Hands (10:10)
+      ctx.beginPath();
+      ctx.moveTo(clkX, clkY);
+      ctx.lineTo(clkX - 7, clkY - 6);
+      ctx.moveTo(clkX, clkY);
+      ctx.lineTo(clkX + 9, clkY - 5);
+      ctx.stroke();
+
+      // Two Paned Windows with Glass Reflections
+      [houseX + 26, houseX + 132].forEach((wx) => {
+        const wy = houseY + 42;
+        ctx.fillStyle = isDark ? '#0284c7' : '#38bdf8';
+        ctx.fillRect(wx, wy, 42, 48);
+        // Glass reflection diagonal
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.beginPath();
+        ctx.moveTo(wx + 4, wy + 4);
+        ctx.lineTo(wx + 22, wy + 4);
+        ctx.lineTo(wx + 4, wy + 34);
+        ctx.closePath();
+        ctx.fill();
+        // Window frame & mullions
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(wx, wy, 42, 48);
+        ctx.beginPath();
+        ctx.moveTo(wx + 21, wy);
+        ctx.lineTo(wx + 21, wy + 48);
+        ctx.moveTo(wx, wy + 24);
+        ctx.lineTo(wx + 42, wy + 24);
+        ctx.stroke();
+      });
+
+      // Wooden Door with Brass Handle
+      const doorX = houseX + 82;
+      const doorY = houseY + 86;
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(doorX, doorY, 36, 74);
+      ctx.strokeStyle = '#451a03';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(doorX, doorY, 36, 74);
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(doorX + 29, doorY + 40, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 7. Layered Trees & Foliage with Highlights (Right Side)
+      for (let t = 0; t < 3; t++) {
+        const tx = 445 + t * 95;
+        const ty = 345 + (t % 2) * 18;
+        // Trunk
+        ctx.fillStyle = '#5c2d16';
+        ctx.fillRect(tx - 8, ty, 16, 52);
+        // Canopy Shadow
+        ctx.fillStyle = isDark ? '#064e3b' : '#15803d';
+        ctx.beginPath();
+        ctx.arc(tx + 3, ty - 14, 38, 0, Math.PI * 2);
+        ctx.fill();
+        // Canopy Main
+        ctx.fillStyle = isDark ? '#047857' : '#22c55e';
+        ctx.beginPath();
+        ctx.arc(tx - 2, ty - 18, 36, 0, Math.PI * 2);
+        ctx.fill();
+        // Specular leaf cluster
+        ctx.fillStyle = isDark ? '#10b981' : '#86efac';
+        ctx.beginPath();
+        ctx.arc(tx - 12, ty - 28, 13, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 8. Foreground Wildflowers & Pebbles
+      for (let f = 0; f < 14; f++) {
+        const fx = 40 + (f * 49) % 650;
+        const fy = 430 + ((f * 31) % 90);
+        if (fx > 175 && fx < 325) continue; // skip path
+        ctx.fillStyle = f % 2 === 0 ? '#f43f5e' : '#facc15';
+        ctx.beginPath();
+        ctx.arc(fx, fy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(fx, fy, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 9. Draw Subtle Camouflaged Differences on BOTH or MODIFIED Canvas
+      state.differences.forEach((diff) => {
+        ctx.save();
+        if (diff.kind === 'cloud_detail') {
+          // Subtle bird / kite silhouette near clouds
+          if (isModified) {
+            ctx.strokeStyle = isDark ? '#cbd5e1' : '#334155';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(diff.x - 8, diff.y);
+            ctx.quadraticCurveTo(diff.x - 4, diff.y - 6, diff.x, diff.y);
+            ctx.quadraticCurveTo(diff.x + 4, diff.y - 6, diff.x + 8, diff.y);
+            ctx.stroke();
+          }
+        } else if (diff.kind === 'sky_star') {
+          // Tiny sparkle / glint in sky
+          ctx.fillStyle = isModified
+            ? (isDark ? '#38bdf8' : '#f97316')
+            : (isDark ? '#fef08a' : '#ffffff');
+          ctx.beginPath();
+          ctx.arc(diff.x, diff.y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (diff.kind === 'wall_brick') {
+          // Subtle brick color shift or missing mortar accent
+          ctx.fillStyle = isModified
+            ? (isDark ? '#f43f5e' : '#d97706')
+            : (isDark ? '#64748b' : '#f59e0b');
+          ctx.fillRect(diff.x - 8, diff.y - 4, 16, 7);
+        } else if (diff.kind === 'clock_hand') {
+          // Extra tiny dormer rivet / ornament below clock
+          if (!isModified) {
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.arc(diff.x, diff.y, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (diff.kind === 'foliage_berry') {
+          // Tiny camouflaged berry / acorn in foliage
+          ctx.fillStyle = isModified ? '#ef4444' : (isDark ? '#059669' : '#16a34a');
+          ctx.beginPath();
+          ctx.arc(diff.x, diff.y, 5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (diff.kind === 'cobble_stone') {
+          // Subtle extra pebble or shifted stone hue
+          ctx.fillStyle = isModified
+            ? (isDark ? '#94a3b8' : '#78716c')
+            : (isDark ? '#334155' : '#cbd5e1');
+          ctx.beginPath();
+          ctx.ellipse(diff.x, diff.y, 8, 4.5, 0.2, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (diff.kind === 'flower_petal') {
+          // Tiny four-leaf clover / flower center color swap
+          ctx.fillStyle = isModified ? '#a855f7' : '#f43f5e';
+          ctx.beginPath();
+          ctx.arc(diff.x, diff.y, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.arc(diff.x, diff.y, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    // Update Magnifier Loupe Background Images from High-DPI Canvases
+    function updateLoupeSources() {
+      const leftDataUrl = document.getElementById('leftCanvas').toDataURL('image/png');
+      const rightDataUrl = document.getElementById('rightCanvas').toDataURL('image/png');
+      document.getElementById('leftLoupe').style.backgroundImage = `url(${leftDataUrl})`;
+      document.getElementById('rightLoupe').style.backgroundImage = `url(${rightDataUrl})`;
+    }
+
+    // Synchronized Dual Magnifier Loupe Interaction
+    function setupLoupeHandlers(containerId, loupeId) {
+      const container = document.getElementById(containerId);
+      const leftLoupe = document.getElementById('leftLoupe');
+      const rightLoupe = document.getElementById('rightLoupe');
+      const zoom = 2.4;
+
+      function moveLoupe(clientX, clientY) {
+        if (!state.loupeEnabled) return;
+        const rect = container.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+
+        if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
+          leftLoupe.style.display = 'none';
+          rightLoupe.style.display = 'none';
+          return;
+        }
+
+        const bgW = rect.width * zoom;
+        const bgH = rect.height * zoom;
+        const bgX = -(x * zoom - 65);
+        const bgY = -(y * zoom - 65);
+
+        [leftLoupe, rightLoupe].forEach((loupe) => {
+          loupe.style.display = 'block';
+          loupe.style.left = `${x}px`;
+          loupe.style.top = `${y}px`;
+          loupe.style.backgroundSize = `${bgW}px ${bgH}px`;
+          loupe.style.backgroundPosition = `${bgX}px ${bgY}px`;
+        });
+      }
+
+      container.addEventListener('mousemove', (e) => moveLoupe(e.clientX, e.clientY));
+      container.addEventListener('mouseleave', () => {
+        leftLoupe.style.display = 'none';
+        rightLoupe.style.display = 'none';
+      });
+    }
+
+    setupLoupeHandlers('leftContainer', 'leftLoupe');
+    setupLoupeHandlers('rightContainer', 'rightLoupe');
+
+    function renderLevel() {
+      state.foundCount = 0;
+      state.timeLeft = 45;
+      document.getElementById('foundIndicator').textContent = `Topildi: 0 / 5`;
+      document.getElementById('scoreIndicator').textContent = `Ball: ${state.score}`;
+      document.getElementById('timerIndicator').textContent = `⏱️ ${state.timeLeft}s`;
+      document.getElementById('timerIndicator').classList.remove('timer-danger');
+
+      // Clear previous markers
+      document.querySelectorAll('.found-marker').forEach(m => m.remove());
+
+      state.differences = generateLevel(state.currentLevel);
+      drawScene('leftCanvas', false);
+      drawScene('rightCanvas', true);
+      updateLoupeSources();
+
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        state.timeLeft--;
+        const timerEl = document.getElementById('timerIndicator');
+        timerEl.textContent = `⏱️ ${state.timeLeft}s`;
+        if (state.timeLeft <= 10) {
+          timerEl.classList.add('timer-danger');
+        }
+        if (state.timeLeft <= 0) {
+          clearInterval(state.timerInterval);
+          showResultModal(false);
+        }
+      }, 1000);
+    }
+
+    // Click handler on Right Canvas (Modified image) with Precision Check & Time Penalty
+    document.getElementById('rightCanvas').addEventListener('click', (e) => {
+      const canvas = e.target;
+      const rect = canvas.getBoundingClientRect();
+      const clickX = ((e.clientX - rect.left) / rect.width) * LOGICAL_W;
+      const clickY = ((e.clientY - rect.top) / rect.height) * LOGICAL_H;
+
+      let hitFound = false;
+
+      state.differences.forEach((diff) => {
+        if (!diff.found) {
+          const dist = Math.hypot(clickX - diff.x, clickY - diff.y);
+          if (dist <= diff.radius + 8) {
+            diff.found = true;
+            hitFound = true;
+            state.foundCount++;
+            state.score += 150 + state.timeLeft * 3;
+            document.getElementById('foundIndicator').textContent = `Topildi: ${state.foundCount} / 5`;
+            document.getElementById('scoreIndicator').textContent = `Ball: ${state.score}`;
+            localStorage.setItem('spot_score', state.score);
+            playSound('success');
+
+            // Place green circles on both canvases
+            const cssX = (diff.x / LOGICAL_W) * rect.width;
+            const cssY = (diff.y / LOGICAL_H) * rect.height;
+            createMarker('leftContainer', cssX, cssY);
+            createMarker('rightContainer', cssX, cssY);
+
+            if (state.foundCount === 5) {
+              clearInterval(state.timerInterval);
+              if (!state.completedLevels.includes(state.currentLevel)) {
+                state.completedLevels.push(state.currentLevel);
+                localStorage.setItem('spot_completed', JSON.stringify(state.completedLevels));
+              }
+              playSound('win');
+              setTimeout(() => showResultModal(true), 400);
+            }
+          }
+        }
+      });
+
+      if (!hitFound) {
+        playSound('error');
+        // Apply -5s and -25 pts penalty for wrong click
+        state.timeLeft = Math.max(1, state.timeLeft - 5);
+        state.score = Math.max(0, state.score - 25);
+        document.getElementById('timerIndicator').textContent = `⏱️ ${state.timeLeft}s`;
+        document.getElementById('scoreIndicator').textContent = `Ball: ${state.score}`;
+
+        const toast = document.createElement('div');
+        toast.className = 'penalty-toast';
+        toast.textContent = 'Xato! -5s | -25 ball';
+        toast.style.left = `${e.clientX - rect.left}px`;
+        toast.style.top = `${e.clientY - rect.top}px`;
+        document.getElementById('rightContainer').appendChild(toast);
+        setTimeout(() => toast.remove(), 850);
+
+        const board = document.getElementById('gameBoardWrapper');
+        board.classList.add('shake');
+        setTimeout(() => board.classList.remove('shake'), 400);
+      }
+    });
+
+    function createMarker(containerId, x, y) {
+      const container = document.getElementById(containerId);
+      const marker = document.createElement('div');
+      marker.className = 'found-marker';
+      marker.style.left = `${x}px`;
+      marker.style.top = `${y}px`;
+      container.appendChild(marker);
+    }
+
+    // Hint functionality
+    document.getElementById('hintBtn').addEventListener('click', () => {
+      if (state.hintsLeft <= 0) return;
+      const unfound = state.differences.find(d => !d.found);
+      if (!unfound) return;
+
+      state.hintsLeft--;
+      document.getElementById('hintCount').textContent = state.hintsLeft;
+      playSound('hint');
+
+      const rect = document.getElementById('rightCanvas').getBoundingClientRect();
+      const cssX = (unfound.x / LOGICAL_W) * rect.width;
+      const cssY = (unfound.y / LOGICAL_H) * rect.height;
+
+      createMarker('rightContainer', cssX, cssY);
+      createMarker('leftContainer', cssX, cssY);
+      unfound.found = true;
+      state.foundCount++;
+      document.getElementById('foundIndicator').textContent = `Topildi: ${state.foundCount} / 5`;
+
+      if (state.foundCount === 5) {
+        clearInterval(state.timerInterval);
+        if (!state.completedLevels.includes(state.currentLevel)) {
+          state.completedLevels.push(state.currentLevel);
+          localStorage.setItem('spot_completed', JSON.stringify(state.completedLevels));
+        }
+        playSound('win');
+        setTimeout(() => showResultModal(true), 400);
+      }
+    });
+
+    // Modals
+    function showResultModal(isSuccess) {
+      const modal = document.getElementById('resultModal');
+      const title = document.getElementById('modalResultTitle');
+      const desc = document.getElementById('modalResultDesc');
+      const nextBtn = document.getElementById('modalNextBtn');
+
+      if (isSuccess) {
+        title.textContent = '🎉 Ajoyib! G‘alaba!';
+        desc.textContent = `Siz barcha 5 ta farqni topdingiz va ${state.score} ball jamg‘ardingiz!`;
+        nextBtn.style.display = 'inline-flex';
+      } else {
+        title.textContent = '⏰ Vaqt tugadi!';
+        desc.textContent = 'Afsuski, barcha farqlarni topishga ulgurmadingiz. Qayta urinib ko‘ring!';
+        nextBtn.style.display = 'none';
+      }
+      modal.classList.add('open');
+    }
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      document.getElementById('startModal').classList.remove('open');
+      renderLevel();
+    });
+
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      renderLevel();
+    });
+
+    document.getElementById('modalNextBtn').addEventListener('click', () => {
+      document.getElementById('resultModal').classList.remove('open');
+      if (state.currentLevel < 30) {
+        state.currentLevel++;
+        state.hintsLeft = 3;
+        document.getElementById('hintCount').textContent = state.hintsLeft;
+        renderLevel();
+      } else {
+        openLevelsModal();
+      }
+    });
+
+    document.getElementById('modalLevelsBtn').addEventListener('click', () => {
+      document.getElementById('resultModal').classList.remove('open');
+      openLevelsModal();
+    });
+
+    // Level Select Modal Grid
+    function openLevelsModal() {
+      const grid = document.getElementById('levelsGridContainer');
+      grid.innerHTML = '';
+      for (let i = 1; i <= 30; i++) {
+        const btn = document.createElement('button');
+        btn.className = `level-btn ${i === state.currentLevel ? 'active' : ''} ${state.completedLevels.includes(i) ? 'completed' : ''}`;
+        btn.textContent = i;
+        btn.addEventListener('click', () => {
+          state.currentLevel = i;
+          state.hintsLeft = 3;
+          document.getElementById('hintCount').textContent = state.hintsLeft;
+          document.getElementById('levelsModal').classList.remove('open');
+          renderLevel();
+        });
+        grid.appendChild(btn);
+      }
+      document.getElementById('levelsModal').classList.add('open');
+    }
+
+    document.getElementById('closeLevelsModal').addEventListener('click', () => {
+      document.getElementById('levelsModal').classList.remove('open');
+    });
+
+    // Initialize
+    applyTheme();
+  </script>
+</body>
+</html>
